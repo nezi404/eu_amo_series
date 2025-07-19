@@ -86,6 +86,7 @@ class MainApp extends StatelessWidget {
           itemCount: favTvShowList.length,
           itemBuilder: (context, index) =>
               TvShowCard(tvShow: favTvShowList[index], index: index),
+          
         ),
       ),
     );
