@@ -1,18 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app2_series/add_tv_show_screen.dart';
+import 'package:flutter_app2_series/custom_drawer.dart';
 import 'package:flutter_app2_series/tv_show_card.dart';
 import 'package:flutter_app2_series/tv_show_data.dart';
+import 'package:flutter_app2_series/tv_show_model.dart';
+import 'package:flutter_app2_series/tv_show_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(ChangeNotifierProvider(create: (context) => TvShowModel(), child: const MainApp()));
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
 
   @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+
+  void addTvShow(TvShow tvShow){
+    setState(() {
+      tvShows.add(tvShow);
+    });
+  }
+
+  void removeTvShow(TvShow tvShow){
+    setState(() {
+      tvShows.remove(tvShow);
+    });
+  }
+
+  final List<TvShow> tvShows = favTvShowList;
+
+  // Control between screens
+  int currentScreenIndex = 0;
+
+  List<Widget> get screens => [
+    TvShowScreen(),
+    AddTvShowScreen(switchScreen: switchScreen),
+  ];
+
+  void switchScreen(int index) {
+    setState(() {
+      currentScreenIndex = index;
+    });
+  }
+
+  // Control between themes
+  bool isDark = false;
+  void switchTheme() {
+    setState((){
+      isDark = !isDark;
+    });
+  }
+  @override
   Widget build(BuildContext context) {
-    var color = Color(0xff8716d5);
+    var color = Color.fromARGB(255, 159, 201, 255);
 
     var colorScheme = ColorScheme.fromSeed(
       seedColor: color,
@@ -36,6 +82,10 @@ class MainApp extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: colorScheme.onPrimary,
         ),
+        iconTheme: IconThemeData(
+          color: colorScheme.primary,
+          size: 36
+        )
       ),
       cardTheme: CardThemeData(
         color: colorScheme.secondaryContainer,
@@ -58,6 +108,10 @@ class MainApp extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: colorSchemeDark.primary,
         ),
+        iconTheme: IconThemeData(
+          color: colorScheme.onPrimary,
+          size: 36
+        )
       ),
       cardTheme: CardThemeData(
         color: colorSchemeDark.secondaryContainer,
@@ -72,22 +126,16 @@ class MainApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: customTheme,
       darkTheme: customThemeDark,
-      themeMode: ThemeMode.system,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       home: Scaffold(
-        appBar: AppBar(title: const Text('Eu Amo Séries 🎬')),
-        // body: ListView(
-        //   children: [
-        //     ...favTvShowList.map(
-        //       (tvShow) => TvShowCard(tvShow: tvShow)
-        //     ),
-        //   ],
-        // ),
-        body: ListView.builder(
-          itemCount: favTvShowList.length,
-          itemBuilder: (context, index) =>
-              TvShowCard(tvShow: favTvShowList[index], index: index),
-          
-        ),
+        appBar: AppBar(title: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            const Text('Eu Amo Séries 🎬'),
+          ],
+        )),
+        drawer: CustomDrawer(switchTheme: switchTheme, isDark: isDark, switchScreen: switchScreen),
+        body: screens[currentScreenIndex],
       ),
     );
   }
